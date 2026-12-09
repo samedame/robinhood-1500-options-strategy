@@ -115,6 +115,8 @@ def _sources():
 
 def _tradier_label():
     try:
+        if not tradier.token() and tradier.alpaca_configured():
+            return "Alpaca (indicative quotes)"      # tradier.py's Alpaca fallback, 2026-12-09
         return "Tradier sandbox (delayed)" if tradier.is_delayed() else "Tradier"
     except tradier.TradierError:
         return "Tradier"
@@ -198,6 +200,28 @@ def intraday_state(sym, now=None):
                                 for s, e in errors))
 
 
+def _fill_open_interest(sym, expiry, rows, fetch=None):
+    """Alpaca's free snapshots (tradier.py's fallback) carry no open interest, and MIN_OI would reject every contract.
+    Copy each call's open interest from yfinance's chain for the same expiry. On failure the rows keep 0, so the
+    MIN_OI rule still rejects them."""
+    try:
+        if fetch is None:
+            calls = yf.Ticker(sym).option_chain(expiry.isoformat()).calls
+            oi = {round(float(k), 3): float(v or 0) for k, v in zip(calls["strike"], calls["openInterest"].fillna(0))}
+        else:
+            oi = fetch(sym, expiry)
+    except Exception as e:  # noqa: BLE001
+        print(f"open interest from yfinance unavailable for {sym} {expiry}: {type(e).__name__}")
+        return 0
+    n = 0
+    for r in rows:
+        v = oi.get(round(r["strike"], 3))
+        if v is not None:
+            r["open_interest"] = float(v)
+            n += 1
+    return n
+
+
 def cboe_chain(sym):
     url = f"https://cdn.cboe.com/api/global/delayed_quotes/options/{sym}.json"
     j = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0"}).json()
@@ -241,6 +265,8 @@ def tradier_chain(sym, today):
                 stamps.append(o[k])
     if not rows:
         raise LookupError(f"Tradier returned no usable calls for {e}")
+    if any(not r["open_interest"] for r in rows) and not tradier.token() and tradier.alpaca_configured():
+        _fill_open_interest(sym, e, rows)
     stamp = None
     if stamps:
         stamp = _to_et(pd.Timestamp(max(stamps), unit="ms", tz="UTC")).strftime("%Y-%m-%d %H:%M:%S")
