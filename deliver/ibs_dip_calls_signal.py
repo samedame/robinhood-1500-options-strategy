@@ -115,6 +115,8 @@ def _sources():
 
 def _tradier_label():
     try:
+        if not tradier.token() and tradier.alpaca_configured():
+            return "Alpaca (indicative quotes)"      # tradier.py's Alpaca fallback, 2026-12-09
         return "Tradier sandbox (delayed)" if tradier.is_delayed() else "Tradier"
     except tradier.TradierError:
         return "Tradier"
