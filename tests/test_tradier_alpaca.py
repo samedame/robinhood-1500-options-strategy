@@ -151,3 +151,14 @@ class SignalLabel(unittest.TestCase):
         with mock.patch.dict(os.environ, {**ALP, "TRADIER_API_KEY": "", "TRADIER_TOKEN": "", "TRADIER_BASE_URL": ""}):
             self.assertEqual(s._tradier_label(), "Alpaca (indicative quotes)")
             self.assertEqual(s._sources(), ["yahoo", "tradier"])
+
+    def test_open_interest_filled_from_yfinance(self):
+        import ibs_dip_calls_signal as s
+        rows = [dict(strike=740.0, open_interest=0.0), dict(strike=745.0, open_interest=0.0)]
+        n = s._fill_open_interest("SPY", dt.date(2026, 12, 31), rows, fetch=lambda t, e: {740.0: 2500.0})
+        self.assertEqual(n, 1)
+        self.assertEqual([r["open_interest"] for r in rows], [2500.0, 0.0])
+
+        def boom(t, e):
+            raise RuntimeError("down")
+        self.assertEqual(s._fill_open_interest("SPY", dt.date(2026, 12, 31), rows, fetch=boom), 0)
