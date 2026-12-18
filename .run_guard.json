@@ -1,11 +1,6 @@
 {
- "ibs-dip-calls:2026-12-03": {
-  "done_at": "2026-12-03T15:45:05-05:00",
-  "late_min": 0.0,
-  "status": "on_time",
-  "trigger": "schedule"
- },
  "ibs-dip-calls:2026-12-04:notice": "2026-12-04T21:41:23-05:00",
  "ibs-dip-calls:2026-12-16:notice": "2026-12-16T20:38:02-05:00",
- "ibs-dip-calls:2026-12-17:notice": "2026-12-17T18:54:19-05:00"
+ "ibs-dip-calls:2026-12-17:notice": "2026-12-17T18:54:19-05:00",
+ "ibs-dip-calls:2026-12-18:notice": "2026-12-18T18:54:56-05:00"
 }
