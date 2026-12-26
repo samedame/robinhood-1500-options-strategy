@@ -39,6 +39,8 @@ jobs:
       SCHEDULED_FOR_ET: ${{ inputs.scheduled_for_et }}
       RUN_TRIGGER: ${{ inputs.trigger || github.event_name }}
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
       TRADIER_API_KEY: ${{ secrets.TRADIER_API_KEY }}
       TRADIER_BASE_URL: ${{ secrets.TRADIER_BASE_URL }}
     steps:
